@@ -1,0 +1,129 @@
+version: 2
+
+run:
+  timeout: 5m
+  tests: true
+  skip-dirs:
+    - ^bin/
+    - ^scripts/
+  build-tags: []
+
+linters:
+  disable-all: true
+  enable:
+    # Essential linters for Go code quality
+    - govet          # Go vet static analysis
+    - ineffassign    # Detect ineffective assignments
+    - misspell       # Fix spelling mistakes
+    - staticcheck    # Go static analysis (includes gosimple, unused, etc.)
+    - ireturn        # Detect interfaces returned instead of concrete types
+
+    # Code quality
+    - errcheck       # Check unchecked errors (CRITICAL)
+    - gosec          # Security checks
+    - revive         # Fast, configurable linter
+
+    # Performance
+    - prealloc       # Detect slice allocations that could be pre-allocated
+    - unconvert      # Remove unnecessary type conversions
+
+linters-settings:
+  govet:
+    check-shadowing: true
+    enable-all: true
+
+  errcheck:
+    check-blank: true
+    check-type-assertions: true
+
+  revive:
+    confidence: 0.8
+    rules:
+      - name: exported
+        disabled: false
+      - name: var-naming
+        disabled: false
+      - name: indent-error-flow
+        disabled: false
+      - name: error-return
+        disabled: false
+      - name: error-strings
+        disabled: false
+      - name: error-naming
+        disabled: false
+      - name: blank-imports
+        disabled: false
+      - name: context-as-argument
+        disabled: false
+      - name: context-keys-type
+        disabled: false
+      - name: dot-imports
+        disabled: false
+      - name: errorf
+        disabled: false
+      - name: empty-block
+        disabled: false
+      - name: error-strings
+        disabled: false
+      - name: error-naming
+        disabled: false
+      - name: if-return
+        disabled: false
+      - name: increment-decrement
+        disabled: false
+      - name: var-declaration
+        disabled: false
+      - name: package-comments
+        disabled: false
+      - name: range
+        disabled: false
+      - name: receiver-naming
+        disabled: false
+      - name: time-naming
+        disabled: false
+      - name: unexported-return
+        disabled: false
+      - name: indent-error-flow
+        disabled: false
+      - name: errorf
+        disabled: false
+      - name: empty-block
+        disabled: false
+      - name: superfluous-else
+        disabled: false
+      - name: unused-parameter
+        disabled: false
+      - name: unreachable-code
+        disabled: false
+      - name: redefines-builtin-id
+        disabled: false
+
+issues:
+  exclude-use-default: false
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+  exclude-rules:
+    # Exclude tests from some strict rules
+    - path: _test\.go
+      linters:
+        - gosec
+        - errcheck
+
+    # Exclude generated files
+    - path: gen_
+      linters:
+        - govet
+        - revive
+
+    # Allow main files to have broader imports
+    - path: cmd/
+      linters:
+        - depguard
+
+output:
+  format: colored-line-number
+  sort-results: true
+  print-issued-lines: true
+  print-linter-name: true
+  uniq-by-line: true

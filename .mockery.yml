@@ -1,0 +1,35 @@
+all: false
+dir: '{{.InterfaceDir}}/mocks'
+filename: 'mock_{{.InterfaceName}}.go'
+force-file-write: true
+formatter: goimports
+formatter-options:
+  goimports:
+    all-errors: false
+    comments: true
+    format-only: true
+    fragment: false
+    local-prefix: "github.com/oniharnantyo/go-ai-ready-boilerplate"
+    tab-indent: true
+    tab-width: 8
+generate: true
+include-auto-generated: false
+log-level: info
+pkgname: mocks
+recursive: false
+require-template-schema-exists: true
+template: testify
+template-schema: '{{.Template}}.schema.json'
+packages:
+  github.com/oniharnantyo/go-ai-ready-boilerplate/internal/application/ports/driver/usecases/task:
+    config:
+      all: true
+  github.com/oniharnantyo/go-ai-ready-boilerplate/internal/application/ports/driver/usecases/audit:
+    config:
+      all: true
+  github.com/oniharnantyo/go-ai-ready-boilerplate/internal/application/ports/driven/repositories:
+    config:
+      all: true
+  github.com/oniharnantyo/go-ai-ready-boilerplate/internal/application/ports/driven/events:
+    config:
+      all: true

@@ -1,0 +1,134 @@
+# Hexagonal architecture enforcement (go-arch-lint).
+#
+# Components:
+#   main         composition root        -> may use everything + cli/pgx vendors
+#   domain       business entities       -> imports nothing
+#   ports        core boundary           -> imports domain only
+#   usecases     application core        -> imports ports/domain/pkg
+#   http         HTTP driver adapter     -> calls driver ports (echo, swag allowed)
+#   consumer     consumer driver adapter -> calls driver ports
+#   migrate      migration driven adapter-> runs SQL migrations (golang-migrate)
+#   repositories storage driven adapter  -> implements driven repo ports (pgx/sqlbuilder allowed)
+#   publishers   publisher driven adapter-> implements driven event ports
+#   config       yaml config             -> yaml only
+#   pkg          shared utils            -> imports nothing (uuid for id generation)
+version: 2
+workdir: .
+allow:
+  depOnAnyVendor: false
+
+# Generated artifacts and test infrastructure are not part of the production
+# dependency graph and are excluded from analysis:
+#   - docs/         swag-generated swagger (docs.go, swagger.{json,yaml})
+#   - *_test.go     Go test files (use testify against the package under test)
+#   - mock_*.go     mockery-generated fakes (import testify/mock + the port)
+exclude:
+  - docs
+excludeFiles:
+  - '_test\.go$'
+  - 'mock_.*\.go$'
+
+vendors:
+  pgx:
+    in: ["github.com/jackc/pgx/**"]
+  sqlbuilder:
+    in:
+      - github.com/huandu/go-sqlbuilder
+      - github.com/huandu/go-sqlbuilder/**
+  yaml:
+    in:
+      - gopkg.in/yaml.v3
+      - gopkg.in/yaml.v3/**
+  cli:
+    in:
+      - github.com/urfave/cli/v3
+      - github.com/urfave/cli/v3/**
+  echo:
+    in:
+      - github.com/labstack/echo/v4
+      - github.com/labstack/echo/v4/**
+  swag:
+    in:
+      - github.com/swaggo/swag
+      - github.com/swaggo/swag/**
+      - github.com/swaggo/echo-swagger
+      - github.com/swaggo/echo-swagger/**
+  migrate:
+    in:
+      - github.com/golang-migrate/migrate/v4
+      - github.com/golang-migrate/migrate/v4/**
+  uuid:
+    in:
+      - github.com/google/uuid
+      - github.com/google/uuid/**
+
+components:
+  main:         { in: . }
+  config:       { in: config/** }
+  domain:       { in: internal/domain/** }
+  ports:        { in: internal/application/ports/** }
+  usecases:     { in: internal/application/usecases/** }
+  http:         { in: internal/adapters/http/** }
+  consumer:     { in: internal/adapters/consumer/** }
+  migrate:      { in: internal/adapters/migrate/** }
+  repositories: { in: internal/adapters/repositories/** }
+  publishers:   { in: internal/adapters/publishers/** }
+  pkg:          { in: pkg/** }
+
+deps:
+  # omitted components import nothing (default deny)
+  ports:
+    mayDependOn:
+      - domain
+  pkg:
+    mayDependOn:
+      - pkg
+    canUse:
+      - uuid
+  usecases:
+    mayDependOn:
+      - ports
+      - domain
+      - pkg
+  http:
+    mayDependOn:
+      - ports
+      - domain
+      - pkg
+      - http # intra-component wiring: http/ -> http/task, http/middleware
+    canUse:
+      - echo
+      - swag
+  consumer:
+    mayDependOn:
+      - ports
+      - domain
+      - pkg
+      - consumer
+  migrate:
+    mayDependOn:
+      - pkg
+    canUse:
+      - migrate
+  repositories:
+    mayDependOn:
+      - ports
+      - domain
+      - pkg
+    canUse:
+      - pgx
+      - sqlbuilder
+  publishers:
+    mayDependOn:
+      - ports
+      - domain
+      - pkg
+      - publishers
+  config:
+    canUse:
+      - yaml
+  main:
+    anyProjectDeps: true
+    canUse:
+      - pgx
+      - cli
