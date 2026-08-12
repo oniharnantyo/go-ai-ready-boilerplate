@@ -1,0 +1,391 @@
+basePath: /
+definitions:
+  audit.auditLogResponse:
+    properties:
+      action:
+        type: string
+      created_at:
+        type: string
+      entity_id:
+        type: string
+      entity_name:
+        type: string
+      id:
+        type: string
+      payload:
+        type: string
+    type: object
+  audit.listAuditLogsResponse:
+    properties:
+      audit_logs:
+        items:
+          $ref: '#/definitions/audit.auditLogResponse'
+        type: array
+    type: object
+  domain.Status:
+    enum:
+    - TODO
+    - IN_PROGRESS
+    - DONE
+    type: string
+    x-enum-varnames:
+    - StatusTodo
+    - StatusInProgress
+    - StatusDone
+  health.response:
+    properties:
+      status:
+        type: string
+      time:
+        type: string
+    type: object
+  http.ErrorBody:
+    properties:
+      error:
+        $ref: '#/definitions/http.ErrorDetail'
+    type: object
+  http.ErrorDetail:
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+    type: object
+  task.batchTasksResponse:
+    properties:
+      tasks:
+        items:
+          $ref: '#/definitions/task.taskResponse'
+        type: array
+    type: object
+  task.createTaskRequest:
+    properties:
+      description:
+        type: string
+      due_at:
+        type: string
+      title:
+        type: string
+    type: object
+  task.createTasksBatchRequest:
+    properties:
+      tasks:
+        items:
+          $ref: '#/definitions/task.createTaskRequest'
+        type: array
+    type: object
+  task.listTasksResponse:
+    properties:
+      tasks:
+        items:
+          $ref: '#/definitions/task.taskResponse'
+        type: array
+    type: object
+  task.taskResponse:
+    properties:
+      created_at:
+        type: string
+      description:
+        type: string
+      due_at:
+        type: string
+      id:
+        type: string
+      status:
+        $ref: '#/definitions/domain.Status'
+      title:
+        type: string
+      updated_at:
+        type: string
+    type: object
+  task.updateStatusRequest:
+    properties:
+      status:
+        $ref: '#/definitions/domain.Status'
+    type: object
+  task.updateTaskRequest:
+    properties:
+      description:
+        type: string
+      due_at:
+        type: string
+      title:
+        type: string
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: Example slice of the hexagonal Go boilerplate.
+  title: Tasks API
+  version: 0.1.0
+paths:
+  /healthz:
+    get:
+      consumes:
+      - application/json
+      description: Check if the process is alive
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/health.response'
+      summary: Liveness probe
+      tags:
+      - health
+  /readyz:
+    get:
+      consumes:
+      - application/json
+      description: Check if dependencies are reachable
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/health.response'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/http.ErrorBody'
+      summary: Readiness probe
+      tags:
+      - health
+  /v1/audit-logs:
+    get:
+      consumes:
+      - application/json
+      description: List audit logs, optionally filtered by entity_name and entity_id
+      parameters:
+      - description: Filter by entity name
+        in: query
+        name: entity_name
+        type: string
+      - description: Filter by entity ID
+        in: query
+        name: entity_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/audit.listAuditLogsResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.ErrorBody'
+      summary: List audit logs
+      tags:
+      - audit-logs
+  /v1/tasks:
+    get:
+      consumes:
+      - application/json
+      description: List all tasks, optionally filtered by status
+      parameters:
+      - description: Filter by status (TODO, IN_PROGRESS, DONE)
+        enum:
+        - TODO
+        - IN_PROGRESS
+        - DONE
+        in: query
+        name: status
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/task.listTasksResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.ErrorBody'
+      summary: List tasks
+      tags:
+      - tasks
+    post:
+      consumes:
+      - application/json
+      description: Create a new task with title, description, and optional due date
+      parameters:
+      - description: Task creation request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/task.createTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/task.taskResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/http.ErrorBody'
+      summary: Create a task
+      tags:
+      - tasks
+  /v1/tasks/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a task by ID (no-op when missing)
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.ErrorBody'
+      summary: Delete a task
+      tags:
+      - tasks
+    get:
+      consumes:
+      - application/json
+      description: Get a single task by ID
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/task.taskResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.ErrorBody'
+      summary: Get a task
+      tags:
+      - tasks
+    patch:
+      consumes:
+      - application/json
+      description: Partially update a task (nil fields are left unchanged)
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Task update request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/task.updateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/task.taskResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/http.ErrorBody'
+      summary: Update a task
+      tags:
+      - tasks
+  /v1/tasks/{id}/status:
+    post:
+      consumes:
+      - application/json
+      description: Apply a state transition (TODO -> IN_PROGRESS -> DONE; DONE is
+        terminal)
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Status change request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/task.updateStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/task.taskResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/http.ErrorBody'
+        "409":
+          description: Illegal transition
+          schema:
+            $ref: '#/definitions/http.ErrorBody'
+      summary: Change task status
+      tags:
+      - tasks
+  /v1/tasks/batch:
+    post:
+      consumes:
+      - application/json
+      description: Create multiple tasks in a single transaction
+      parameters:
+      - description: Batch task creation request
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/task.createTasksBatchRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/task.batchTasksResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/http.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/http.ErrorBody'
+      summary: Create multiple tasks atomically
+      tags:
+      - tasks
+schemes:
+- http
+- https
+swagger: "2.0"

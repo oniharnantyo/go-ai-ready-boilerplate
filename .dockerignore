@@ -1,0 +1,14 @@
+.git/
+.gitignore
+.agents/
+.claude/
+.cursor/
+.omc/
+bin/
+docs/
+coverage.out
+README.md
+AGENTS.md
+CLAUDE.md
+*.md
+.dockerignore

@@ -1,0 +1,64 @@
+# Binaries & Build Artifacts
+/bin/
+/dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+go-ai-ready-boilerplate
+__debug_bin*
+
+# Go & Testing / Profiling Artifacts
+vendor/
+*.out
+coverage.*
+*.coverprofile
+*.pprof
+profile.out
+cpu.out
+mem.out
+trace.out
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+!.env.template
+*.local
+config.local.yaml
+config.local.yml
+config.local.json
+
+# Local Logs & Temporary Files
+*.log
+logs/
+tmp/
+temp/
+
+# IDEs & Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+.project
+.settings/
+
+# OS-specific Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# AI Tools & Local Agent State
+.omc/
+.claude/local/
+
+config.yaml

@@ -1,0 +1,22 @@
+# Application Configuration
+env: development
+http_addr: ":8080"
+log_level: info
+
+database:
+  postgres:
+    # Connection settings
+    host: localhost
+    port: "5432"
+    user: postgres
+    password: password
+    name: todo
+    sslmode: disable
+
+    # Connection pool settings
+    max_conns: 10              # Maximum number of connections (0 = unlimited)
+    min_conns: 2                # Minimum number of idle connections
+    max_conn_lifetime: "1h"    # Maximum time a connection can be reused
+    max_conn_idle_time: "30m"   # Maximum time a connection can remain idle
+
+cors_origins: "*"
