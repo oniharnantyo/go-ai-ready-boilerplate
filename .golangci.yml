@@ -22,6 +22,7 @@ linters:
     - errcheck       # Check unchecked errors (CRITICAL)
     - gosec          # Security checks
     - revive         # Fast, configurable linter
+    - unparam        # Reports unused function parameters
 
     # Performance
     - prealloc       # Detect slice allocations that could be pre-allocated
